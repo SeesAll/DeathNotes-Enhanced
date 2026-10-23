@@ -2,6 +2,15 @@
 
 All notable changes to Death Notes Enhanced are documented here.
 
+## 6.5.9 - 2026-10-23
+
+- Added compatibility with Rust's Halloween `FrankensteinPet` entity from the official Death Notes 6.5.9 release.
+- Added owner-aware death messages for kills made by a Frankenstein Pet and messages for Frankenstein Pet deaths.
+- Added English, French, Russian, German, and Ukrainian versions of both event messages.
+- Classified Frankenstein Pet deaths as NPC-related so the new rules remain disabled by default, preserving the production-server notification policy.
+- Kept config migration idempotent: existing configs receive the two missing rules without replacing customized settings or creating duplicate rules.
+- Advanced the reported plugin version to 6.5.9 for uMod-aware update checkers.
+
 ## 6.5.8 - 2026-10-13
 
 - Aligned the plugin's reported version with the official Death Notes 6.5.8 release so uMod-aware update checkers do not incorrectly flag this customized fork as outdated.

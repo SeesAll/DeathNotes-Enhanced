@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace Oxide.Plugins
 {
-	[Info("Death Notes Enhanced", "LaserHydra/Terceran/Mr. Blue/SeesAll", "6.5.8")]
+	[Info("Death Notes Enhanced", "LaserHydra/Terceran/Mr. Blue/SeesAll", "6.5.9")]
 	[Description("Configurable death notifications with private team/clan delivery and direct Discord webhooks")]
 	class DeathNotes : RustPlugin
 	{
@@ -119,7 +119,9 @@ namespace Oxide.Plugins
 			"The waters are a tad safer now that {killer} killed a {victim} using their {weapon}.",
 			"The world is a safer place now that {killer} shot down the {victim} with their {weapon}. Good riddance.",
 			"We all have our ups and downs, but {victim} was just squashed by an {killer}.",
-			"{killer} has tagged the {victim} with their {weapon} over a distance of {distance}."
+			"{killer} has tagged the {victim} with their {weapon} over a distance of {distance}.",
+			"{owner}'s {killer} is alive! However, {victim} no longer is.",
+			"{killer} unalived a {victim}."
 		};
 
 		private readonly Dictionary<string, string> _enemyPrefabs = new()
@@ -326,6 +328,8 @@ namespace Oxide.Plugins
 			add("{victim} was fatally electrocuted.", "{victim} a été mortellement électrocuté.", "{victim} погибает от удара током.", "{victim} erlitt einen tödlichen Stromschlag.", "{victim} гине від удару струмом.");
 			add("As {victim} just found out, breathing underwater is rather difficult.", "{victim} s’est noyé.", "{victim} тонет.", "{victim} ist ertrunken.", "{victim} тоне.");
 			add("As the {victim} just found out, breathing underwater is rather difficult.", "{victim} s’est noyé.", "{victim} тонет.", "{victim} ist ertrunken.", "{victim} тоне.");
+			add("{owner}'s {killer} is alive! However, {victim} no longer is.", "Le {killer} de {owner} est vivant ! Mais {victim} ne l’est plus.", "{killer} игрока {owner} жив! А вот {victim} — уже нет.", "{owner}s {killer} lebt! {victim} jedoch nicht mehr.", "{killer} гравця {owner} живий! А от {victim} — уже ні.");
+			add("{killer} unalived a {victim}.", "{killer} a éliminé un {victim}.", "{killer} уничтожил {victim}.", "{killer} hat {victim} erledigt.", "{killer} знищив {victim}.");
 			return result;
 		}
 
@@ -1085,7 +1089,8 @@ namespace Oxide.Plugins
 						 || data.KillerEntityType == CombatEntityType.ExternalWall
 						 || data.KillerEntityType == CombatEntityType.Fire
 						 || data.KillerEntityType == CombatEntityType.HeatSource
-						 || data.KillerEntityType == CombatEntityType.SAM)
+						 || data.KillerEntityType == CombatEntityType.SAM
+						 || data.KillerEntityType == CombatEntityType.FrankensteinPet)
 				{
 					replacements.Add("owner",
 						covalence.Players.FindPlayerById(data.KillerEntity.OwnerID.ToString())?.Name?.EscapeRichText() ?? "Unknown Owner"
@@ -1141,6 +1146,9 @@ namespace Oxide.Plugins
 			//For those plugins that do not correctly type ZombieNPCs as Zombies.
 			if (entityTypeName.StartsWith("Zombie"))
 				return CombatEntityType.ZombieNPC;
+
+			if (entityTypeName == "FrankensteinPet")
+				return CombatEntityType.FrankensteinPet;
 
             //For a plugin that defined a CustomPet entity name, or CourierNPC, we redefine it as a CustonNPC.
 			if (entityTypeName.StartsWith("CustomPet", StringComparison.Ordinal) || entityTypeName.StartsWith("couriernpc", StringComparison.OrdinalIgnoreCase) || entityTypeName.StartsWith("roamingnpc", StringComparison.OrdinalIgnoreCase))
@@ -1407,6 +1415,9 @@ namespace Oxide.Plugins
 
                 case CombatEntityType.TravellingVendor:
                     return "Travelling Vendor";
+
+				case CombatEntityType.FrankensteinPet:
+					return "Frankenstein Pet";
 			}
 
 			if (_enemyPrefabs.TryGetValue( entity.ShortPrefabName, out string entityName ))
@@ -1458,7 +1469,8 @@ namespace Oxide.Plugins
             Tugboat = 38,
             CargoShip = 39,
             CustomNPC = 40,
-            TravellingVendor = 41
+            TravellingVendor = 41,
+			FrankensteinPet = 42
 		}
 
 		#endregion
@@ -2180,7 +2192,8 @@ namespace Oxide.Plugins
 											  killerType == CombatEntityType.GingerbreadNPC ||
 											  killerType == CombatEntityType.HeavyScientist ||
 											  killerType == CombatEntityType.CustomNPC ||
-                                              killerType == CombatEntityType.NPCShopKeeper)) ||
+											  killerType == CombatEntityType.NPCShopKeeper ||
+											  killerType == CombatEntityType.FrankensteinPet)) ||
 											  ((victimType == CombatEntityType.Murderer ||
 											  victimType == CombatEntityType.Scientist ||
                                               victimType == CombatEntityType.Sentry ||
@@ -2190,8 +2203,9 @@ namespace Oxide.Plugins
                                               victimType == CombatEntityType.ZombieNPC ||
 											  victimType == CombatEntityType.GingerbreadNPC ||
                                               victimType == CombatEntityType.HeavyScientist ||
-                                              victimType == CombatEntityType.CustomNPC ||
-											  victimType == CombatEntityType.NPCShopKeeper) &&
+											  victimType == CombatEntityType.CustomNPC ||
+											  victimType == CombatEntityType.NPCShopKeeper ||
+											  victimType == CombatEntityType.FrankensteinPet) &&
                                               (killerType == CombatEntityType.Player)));
 		}
 
@@ -2484,6 +2498,7 @@ namespace Oxide.Plugins
 				Translations.Names.TryAdd("Gun Trap", "Shotgun Trap");
 				Translations.Names.TryAdd("Flame Turret", "Flame Turret");
 				Translations.Names.TryAdd("GingerbreadNPC", "Gingerbread Man");
+				Translations.Names.TryAdd("Frankenstein Pet", "Frankenstein Pet");
 				Translations.Names.TryAdd("ScrapTransportHelicopter", "Scrap Transport Helicopter");
 				Translations.Names.TryAdd("AttackHelicopter", "Attack Helicopter");
 				Translations.Names.TryAdd("Minicopter", "Minicopter");
@@ -2832,6 +2847,12 @@ namespace Oxide.Plugins
 				if (!Translations.Messages.Contains(defaultMessage)) Translations.Messages.Add(defaultMessage);
 
                 defaultMessage = new DeathMessage("TravellingVendor", "*", "*", "{killer} vended pain to {victim}.");
+				if (!Translations.Messages.Contains(defaultMessage)) Translations.Messages.Add(defaultMessage);
+
+				defaultMessage = new DeathMessage("FrankensteinPet", "*", "*", "{owner}'s {killer} is alive! However, {victim} no longer is.");
+				if (!Translations.Messages.Contains(defaultMessage)) Translations.Messages.Add(defaultMessage);
+
+				defaultMessage = new DeathMessage("*", "FrankensteinPet", "*", "{killer} unalived a {victim}.");
 				if (!Translations.Messages.Contains(defaultMessage)) Translations.Messages.Add(defaultMessage);
 
 				defaultMessage = new DeathMessage("Player", "CustomNPC", "*", StandardCombatMessage);
@@ -3217,6 +3238,7 @@ namespace Oxide.Plugins
 						case "HeavyScientist":
 						case "CustomNPC":
 						case "NPCShopKeeper":
+						case "FrankensteinPet":
 							return true;
 						default:
 							return false;

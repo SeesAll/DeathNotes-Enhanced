@@ -15,6 +15,7 @@ The plugin reports the same version number as the official Death Notes release i
 - Uses an indexed rule lookup instead of repeatedly scanning the complete rule list for every death.
 - Retains the `OnDeathNotice` compatibility hook used by other plugins.
 - Includes English, French, Russian, German, and Ukrainian messages with automatic per-player language selection.
+- Recognizes Rust's Halloween Frankenstein Pet, including owner-aware and localized death messages.
 
 ## Installation
 
@@ -61,7 +62,7 @@ Enabled rule groups by default:
 - SAM-site deaths
 - Vehicle crashes, trains, Cargo Ship, Tugboat, elevators, and other supported world entities
 
-Animal, shark, bee, NPC, scientist, and NPC-versus-NPC rules are included but disabled by default. First-tag notices for Patrol Helicopter and Bradley are also disabled by default. Set a rule's `Enabled` value or the tag-output toggles to enable them.
+Animal, shark, bee, NPC, scientist, Frankenstein Pet, and NPC-versus-NPC rules are included but disabled by default. First-tag notices for Patrol Helicopter and Bradley are also disabled by default. Set a rule's `Enabled` value or the tag-output toggles to enable them.
 
 ## Discord webhook
 
@@ -127,7 +128,7 @@ Only one rule should use a given killer/victim/damage combination. `*` matches a
 
 Supported killer/victim types include:
 
-`Helicopter`, `Bradley`, `Animal`, `Murderer`, `Scientist`, `Player`, `Trap`, `Turret`, `Barricade`, `ExternalWall`, `HeatSource`, `Fire`, `Lock`, `Sentry`, `ScarecrowNPC`, `TunnelDweller`, `UnderwaterDweller`, `ZombieNPC`, `GingerbreadNPC`, `HeavyScientist`, `Minicopter`, `ScrapTransportHelicopter`, `AttackHelicopter`, `BeeSwarm`, `SAM`, `Shark`, `NPCShopKeeper`, `ExcavatorArm`, `Drone`, `CarShredder`, `Cactus`, `Train`, `MagnetCrane`, `Elevator`, `HotAirBalloon`, `BatteringRam`, `Tugboat`, `CargoShip`, `CustomNPC`, and `TravellingVendor`.
+`Helicopter`, `Bradley`, `Animal`, `Murderer`, `Scientist`, `Player`, `Trap`, `Turret`, `Barricade`, `ExternalWall`, `HeatSource`, `Fire`, `Lock`, `Sentry`, `ScarecrowNPC`, `TunnelDweller`, `UnderwaterDweller`, `ZombieNPC`, `GingerbreadNPC`, `HeavyScientist`, `Minicopter`, `ScrapTransportHelicopter`, `AttackHelicopter`, `BeeSwarm`, `SAM`, `Shark`, `NPCShopKeeper`, `ExcavatorArm`, `Drone`, `CarShredder`, `Cactus`, `Train`, `MagnetCrane`, `Elevator`, `HotAirBalloon`, `BatteringRam`, `Tugboat`, `CargoShip`, `CustomNPC`, `TravellingVendor`, and `FrankensteinPet`.
 
 Supported damage types include:
 
