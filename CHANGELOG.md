@@ -4,7 +4,8 @@ All notable changes to Death Notes Enhanced are documented here.
 
 ## 6.5.10 - 2026-12-08
 
-- Aligned the reported version with upstream Death Notes 6.5.10 for UpdateChecker. This release updates the version metadata only.
+- Aligned the reported version with upstream Death Notes 6.5.10 for UpdateChecker.
+- Ported all three upstream null checks for Patrol Helicopter and Bradley APC tracking. Damage tracking skips entities without network state, and both cleanup hooks safely skip missing entities or network state.
 
 ## 6.5.9 - 2026-10-23
 

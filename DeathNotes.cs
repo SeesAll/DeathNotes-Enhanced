@@ -524,7 +524,7 @@ namespace Oxide.Plugins
 
 		private void HandleEntityDamage( BaseCombatEntity victimEntity, HitInfo hitInfo )
 		{
-			if (victimEntity == null || hitInfo == null)
+			if (victimEntity == null || hitInfo == null || victimEntity.net == null)
 				return;
 
 			bool isPatrolHeli = victimEntity is PatrolHelicopter;
@@ -670,12 +670,18 @@ namespace Oxide.Plugins
 		//This method tracks when Patrol Helicopters are killed or despawns naturally, and cleans them from the tag trackers.
 		private void OnEntityKill(PatrolHelicopter entity)
 		{
+			if (entity == null || entity.net == null)
+				return;
+
 			_patrolHeliTagTracker.Remove(entity.net.ID.Value);
 		}
 
 		//This method tracks when Bradley APCs are killed or despawns naturally, and cleans them from the tag trackers.
 		private void OnEntityKill(BradleyAPC entity)
 		{
+			if (entity == null || entity.net == null)
+				return;
+
 			_bradleyApcTagTracker.Remove(entity.net.ID.Value);
 		}
 
