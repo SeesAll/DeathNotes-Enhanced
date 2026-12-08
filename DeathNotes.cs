@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace Oxide.Plugins
 {
-	[Info("Death Notes Enhanced", "LaserHydra/Terceran/Mr. Blue/SeesAll", "6.5.9")]
+	[Info("Death Notes Enhanced", "LaserHydra/Terceran/Mr. Blue/SeesAll", "6.5.10")]
 	[Description("Configurable death notifications with private team/clan delivery and direct Discord webhooks")]
 	class DeathNotes : RustPlugin
 	{

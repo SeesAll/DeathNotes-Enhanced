@@ -2,6 +2,10 @@
 
 All notable changes to Death Notes Enhanced are documented here.
 
+## 6.5.10 - 2026-12-08
+
+- Aligned the reported version with upstream Death Notes 6.5.10 for UpdateChecker. This release updates the version metadata only.
+
 ## 6.5.9 - 2026-10-23
 
 - Added compatibility with Rust's Halloween `FrankensteinPet` entity from the official Death Notes 6.5.9 release.
